@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 6: Artificial Intelligence Exam Quiz</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --primary-color: #3498db;
+            --correct-color: #2ecc71;
+            --wrong-color: #e74c3c;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin: 0 0 10px 0;
+            color: #1a252f;
+        }
+
+        .progress-bar {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #eef5fc;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            color: white !important;
+            border-color: var(--correct-color) !important;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            color: white !important;
+            border-color: var(--wrong-color) !important;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .action-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .action-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .option-btn {
+                font-size: 0.95rem;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h1>Unit 6: Artificial Intelligence Exam</h1>
+        <div class="progress-bar" id="progress">Question 1 of 100</div>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="question-box">
+            <div class="question-text" id="question-text">Loading question...</div>
+            <div class="options-container" id="options-container"></div>
+        </div>
+        <div class="nav-controls">
+            <button class="action-btn" id="prev-btn" onclick="prevQuestion()" disabled>Previous</button>
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()">Next</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="results-container" style="display: none;">
+        <h2>Exam Completed!</h2>
+        <p>Your Final Score:</p>
+        <div class="score-display" id="final-score">0 / 100</div>
+        <button class="action-btn" onclick="restartQuiz()">Restart Exam</button>
+    </div>
+</div>
+
+<script>
+const rawQuestions = [
+    // Section 1: Introduction & How AI Works
+    { q: "What is Artificial Intelligence (AI)?", options: ["Technology that teaches machines to think and learn like humans", "A machine that has genuine human emotions", "A hardware robot built exclusively for factories", "A database that stores static information"], answer: 0 },
+    { q: "What are the three main steps of the AI process?", options: ["Input -> Processing -> Output", "Logic -> Data -> Output", "Input -> Memory -> Logic", "Processing -> Input -> Result"], answer: 0 },
+    { q: "Which step includes data like text, images, voice, and numbers?", options: ["Input", "Processing", "Output", "Algorithm"], answer: 0 },
+    { q: "What does AI use during the 'Processing' step?", options: ["Algorithms and models", "Hardware switches", "Human intervention", "Storage cables"], answer: 0 },
+    { q: "Which of the following is an output generated by AI?", options: ["Predictions and decisions", "Raw audio recordings", "Sensor signals", "Unprocessed images"], answer: 0 },
+    { q: "What is the process where AI learns from experience and improves automatically over time?", options: ["Machine Learning", "Data Extraction", "Manual Coding", "Tokenization"], answer: 0 },
+    { q: "Which system enables AI to understand and respond to human spoken/written language?", options: ["Natural Language Processing (NLP)", "Computer Vision", "Expert Systems", "Robotics"], answer: 0 },
+    { q: "In the Google Maps example, what acts as the 'Input'?", options: ["Your current location", "Traffic pattern processing", "The fastest route calculated", "GPS Satellite hardware"], answer: 0 },
+    { q: "What does Google Maps output after processing traffic data?", options: ["The fastest route", "Live camera feeds", "Satellite photo files", "Voice recordings"], answer: 0 },
+    { q: "Does AI possess genuine feelings or true human-like creativity?", options: ["No, it processes data without feelings", "Yes, it experiences real feelings", "Yes, it has a human conscience", "Only when connected to the internet"], answer: 0 },
+
+    // Section 2: AI Power Levels (ANI, AGI, ASI)
+    { q: "Which type of AI is designed to perform one specific task extremely well?", options: ["Narrow AI (ANI)", "General AI (AGI)", "Super AI (ASI)", "Strong AI"], answer: 0 },
+    { q: "What is another name for Narrow AI?", options: ["Weak AI", "Strong AI", "Autonomous AI", "Theoretical AI"], answer: 0 },
+    { q: "Which level of AI exists and is used globally today?", options: ["Narrow AI (ANI)", "General AI (AGI)", "Super AI (ASI)", "All of the above"], answer: 0 },
+    { q: "What capability defines General AI (AGI)?", options: ["Ability to perform any intellectual task a human can", "Excelling only at playing chess", "Calculating fast without learning capability", "Exceeding human intelligence in every aspect"], answer: 0 },
+    { q: "What is the current status of General AI (AGI)?", options: ["Under research / Future goal", "Exists globally", "Fully replaced human workforce", "Proven impossible"], answer: 0 },
+    { q: "Which type of AI would outperform human intelligence across all fields?", options: ["Super AI (ASI)", "Narrow AI (ANI)", "Weak AI", "Expert Systems"], answer: 0 },
+    { q: "What is the current status of Super AI (ASI)?", options: ["Theoretical / Science Fiction", "Used in healthcare", "Currently powering ChatGPT", "Available in smart homes"], answer: 0 },
+    { q: "Siri, Alexa, and Google Assistant are examples of which AI category?", options: ["Narrow AI", "General AI", "Super AI", "Strong AI"], answer: 0 },
+    { q: "An email spam filter is a small form of Narrow AI called a:", options: ["Classifier", "Generator", "Token", "Robot"], answer: 0 },
+    { q: "Can Narrow AI think or solve problems outside its trained function?", options: ["No, it cannot function outside its specified task", "Yes, it adapts freely to any topic", "Yes, if given more storage", "Only when requested by voice"], answer: 0 },
+
+    // Section 3: Core AI Technologies & Tools
+    { q: "Teaching AI by showing thousands of cat photos to recognize cats is an example of:", options: ["Machine Learning", "Expert Systems", "Speech Recognition", "Robotics"], answer: 0 },
+    { q: "Which technology allows self-driving cars to detect road signs and pedestrians?", options: ["Computer Vision", "Natural Language Processing", "Expert Systems", "Voice Typing"], answer: 0 },
+    { q: "Converting spoken language into written digital text is performed by:", options: ["Speech Recognition", "Computer Vision", "Expert Systems", "Tokenization"], answer: 0 },
+    { q: "Which field combines mechanical hardware with AI software to operate in the physical world?", options: ["Robotics", "Prompt Engineering", "Predictive Analytics", "NLP"], answer: 0 },
+    { q: "AI systems that simulate human experts using strict IF-THEN rules are called:", options: ["Expert Systems", "Super AI", "Neural Networks", "Generative Models"], answer: 0 },
+    { q: "Which beginner tool provides conversational AI for writing, coding, and brainstorming?", options: ["ChatGPT", "Deep Dream Generator", "Suno", "Runway ML"], answer: 0 },
+    { q: "What is Google Bard currently known as?", options: ["Gemini AI", "Copilot", "Claude", "ChatGPT"], answer: 0 },
+    { q: "Which tool uses AI to generate graphics, posters, and design templates automatically?", options: ["Canva (Magic Design)", "Google Colab", "Suno", "Waymo"], answer: 0 },
+    { q: "Google Colab provides a free cloud environment to write code using which language?", options: ["Python", "HTML", "C++", "Java"], answer: 0 },
+    { q: "Which AI tool creates dreamlike artwork using neural networks from uploaded photos?", options: ["Deep Dream Generator", "Suno", "Copilot", "Zendesk"], answer: 0 },
+    { q: "Which tool creates songs or converts speech to text based on provided prompts?", options: ["Suno", "Runway ML", "Canva", "Google Colab"], answer: 0 },
+    { q: "Which tool offers a suite of creative AI services for video editing and text-to-image creation?", options: ["Runway ML", "PayPal Fraud Detection", "Grammarly", "Duolingo"], answer: 0 },
+    { q: "Microsoft's AI chat service built on LLMs and integrated with Bing search is called:", options: ["Copilot", "Bard", "Watson", "PathAI"], answer: 0 },
+    { q: "What hardware component can be accessed for free in Google Colab for heavy computations?", options: ["GPU", "Sound Card", "Optical Drive", "Router"], answer: 0 },
+    { q: "Which technology powers dictate features and voice-to-text messaging?", options: ["Speech Recognition", "Computer Vision", "Expert Systems", "Robotics"], answer: 0 },
+
+    // Section 4: Prompt Engineering
+    { q: "What is Prompt Engineering?", options: ["Giving clear, detailed, and structured instructions to an AI", "Programming AI algorithms from scratch", "Building mechanical parts for robots", "Fixing hardware errors in computer systems"], answer: 0 },
+    { q: "What happens when you give a vague or short prompt to an AI?", options: ["The AI may give a general or confusing response", "The AI crashes", "The AI gives the perfect answer automatically", "The AI asks for payment"], answer: 0 },
+    { q: "Which of the following makes a prompt 'good'?", options: ["Being clear, specific, and adding context", "Using extremely long words", "Keeping instructions as short as possible without detail", "Asking 10 unrelated questions at once"], answer: 0 },
+    { q: "Telling an AI to 'Act as a professional web designer' is an example of giving it a:", options: ["Role / Instruction", "Token", "Boundary limit", "Algorithm"], answer: 0 },
+    { q: "If an AI's initial answer is incomplete or incorrect, what should you do?", options: ["Review and refine the prompt with better details", "Shut down the computer", "Assume the AI is broken", "Accept the answer as absolute truth"], answer: 0 },
+    { q: "Which of these is a POOR prompt example?", options: ["'Write an email.'", "'Write a polite email to my lecturer requesting an extension.'", "'Summarize this article in 3 bullet points.'", "'Act as a doctor and explain blood pressure simply.'"], answer: 0 },
+    { q: "Specifying whether you want a paragraph, bullet points, or an email refers to specifying the:", options: ["Format", "Token limit", "Hardware requirement", "Dataset size"], answer: 0 },
+    { q: "Specifying whether the AI should respond 'formal', 'simple', or 'friendly' sets the:", options: ["Tone", "Language code", "Model size", "Processing speed"], answer: 0 },
+    { q: "Prompt Engineering helps users communicate effectively with AI tools like:", options: ["ChatGPT, Gemini, and Copilot", "Google Chrome and Edge", "Windows 11 OS", "Antivirus software"], answer: 0 },
+    { q: "What approach is better than 'Prompt and Pray'?", options: ["Systematic Prompt Engineering", "Random guessing", "Asking vague questions repeatedly", "Ignoring context"], answer: 0 },
+
+    // Section 5: AI in Everyday Life & Applications
+    { q: "Which everyday app uses AI to personalize language learning lessons based on progress?", options: ["Duolingo", "Netflix", "Uber", "PayPal"], answer: 0 },
+    { q: "Which application uses AI for automated grammar correction?", options: ["Grammarly", "Spotify", "Waymo", "Deep Dream"], answer: 0 },
+    { q: "How do streaming services like Netflix and Spotify use AI?", options: ["To analyze user habits and recommend content", "To record video content directly", "To increase internet speeds", "To repair user hardware"], answer: 0 },
+    { q: "How does AI assist in the healthcare field?", options: ["Analyzing X-rays/MRIs and early disease detection", "Replacing human doctors entirely", "Selling medicines directly to patients", "Building hospital structures"], answer: 0 },
+    { q: "In finance, what is a critical real-time application of AI?", options: ["Fraud detection in transactions", "Printing paper currency", "Deciding bank interest rates manually", "Storing coins in vaults"], answer: 0 },
+    { q: "Which platforms use AI for autonomous self-driving vehicle technology?", options: ["Tesla Autopilot and Waymo", "Zendesk and LiveChat", "IBM Watson and PathAI", "Suno and Runway ML"], answer: 0 },
+    { q: "In agriculture, how is AI combined with hardware?", options: ["Using drones and sensors to monitor crop health", "Automating soil creation", "Predicting planetary orbits", "Controlling rainfall directly"], answer: 0 },
+    { q: "How do platforms like TikTok, Instagram, and Facebook use AI?", options: ["To decide which content appears on your feed", "To limit phone battery life", "To charge users for scrolling", "To delete old photos automatically"], answer: 0 },
+    { q: "What AI-powered tools provide instant real-time customer support on shopping websites?", options: ["Chatbots (e.g., Zendesk, LiveChat)", "Speech Recognition engines", "Robotic assembly arms", "Image generation models"], answer: 0 },
+    { q: "Smart home devices like Alexa and Nest Thermostats belong to which network ecosystem?", options: ["Internet of Things (IoT)", "Super AI Network", "General AI Grid", "Tokenization Engine"], answer: 0 },
+    { q: "In modern video games, non-playable characters (NPCs) use AI to:", options: ["Adapt to player strategies", "Increase game download speeds", "Display advertisements", "Prevent game saves"], answer: 0 },
+    { q: "Tools like IBM Watson Health and PathAI primarily operate in which industry?", options: ["Healthcare", "E-commerce retail", "Automotive manufacturing", "Music production"], answer: 0 },
+    { q: "PayPal uses AI algorithms specifically to:", options: ["Detect suspicious activity and prevent fraud", "Deliver physical items", "Generate digital art", "Write code for users"], answer: 0 },
+    { q: "Google Vision and Amazon Rekognition are tools specializing in:", options: ["Image and face recognition", "Music production", "Code compilation", "Text formatting"], answer: 0 },
+    { q: "Smart bulbs and smart ACs use AI to:", options: ["Learn daily routines and automate settings", "Generate power automatically", "Filter internet traffic", "Display news updates"], answer: 0 },
+
+    // Section 6: AI vs Human Emotion
+    { q: "Can AI genuinely feel human emotions like joy or empathy?", options: ["No, it can only detect or simulate them", "Yes, it experiences real emotions", "Yes, after sufficient training", "Only when programmed in Python"], answer: 0 },
+    { q: "How does AI detect sadness in a voice recording?", options: ["By analyzing statistical patterns like pitch and speed", "By feeling real compassion", "By remembering its own past sadness", "Through moral reasoning"], answer: 0 },
+    { q: "While human understanding is based on experience and empathy, AI understanding is based on:", options: ["Patterns and data", "Intuition and conscience", "Moral values", "Personal feelings"], answer: 0 },
+    { q: "When an AI chatbot sends a comforting message, where does the 'understanding' come from?", options: ["Statistical language models", "Genuine compassion", "Human soul within the server", "Emotional memory"], answer: 0 },
+    { q: "If an AI creates a beautiful artwork or poem, where does the brushstroke or word come from?", options: ["Existing trained data", "True personal imagination", "Unconscious emotions", "Spiritual inspiration"], answer: 0 },
+    { q: "Can AI companions act as true replacements for human relationships?", options: ["No, AI mimics connection but lacks a genuine heart", "Yes, they completely replace human warmth", "Yes, because they understand feelings better", "Only in smart homes"], answer: 0 },
+    { q: "Human decisions are guided by feelings and intuition, whereas AI decisions are guided by:", options: ["Suggestions based on data predictions", "Moral conscience", "Spiritual ethics", "Gut feeling"], answer: 0 },
+    { q: "What remains 'the final frontier of humanity' that AI cannot replace?", options: ["Emotion, empathy, and true creativity", "Fast mathematical processing", "Data storage capacity", "Pattern recognition speed"], answer: 0 },
+    { q: "Can AI feel proud when it tells a student 'I am proud of you'?", options: ["No, it is just repeating a programmed pattern", "Yes, it feels genuine pride", "Yes, if the student gets an A grade", "Only if connected to Wi-Fi"], answer: 0 },
+    { q: "What is the best future outlook for AI and human emotion?", options: ["Machines helping humans express and understand feelings better", "Machines taking over human emotions", "Eliminating human empathy in favor of logic", "Replacing human therapists completely"], answer: 0 },
+
+    // Section 7: Limitations of AI
+    { q: "What tiny units of text does AI use to process language instead of reading full words like humans?", options: ["Tokens", "Bytes", "Pixels", "Cells"], answer: 0 },
+    { q: "In the sentence 'I love Sri Lanka', how many tokens are formed?", options: ["4 tokens", "1 token", "16 tokens", "100 tokens"], answer: 0 },
+    { q: "What happens when a conversation exceeds an AI model's token limit?", options: ["The AI loses context and forgets earlier messages", "The AI gains higher intelligence", "The AI automatically shuts down", "The AI deletes the account"], answer: 0 },
+    { q: "Why does AI struggle with task performance outside its training data?", options: ["It cannot create knowledge beyond what it has seen", "It refuses to work without extra pay", "Its hardware melts", "It requires human approval for every calculation"], answer: 0 },
+    { q: "Does AI possess human common sense or cultural awareness?", options: ["No, it handles calculations well but lacks common sense", "Yes, it understands all human jokes perfectly", "Yes, common sense is built into all algorithms", "Only Super AI lacks common sense"], answer: 0 },
+    { q: "Why might a self-driving car fail in unusual weather conditions?", options: ["Because AI struggles outside its trained data boundaries", "Because it runs out of tokens instantly", "Because it lacks a screen", "Because motor parts disable automatically"], answer: 0 },
+    { q: "What limits the memory length of AI chat models?", options: ["Token limits", "Screen resolution", "Keyboard typing speed", "Audio volume"], answer: 0 },
+    { q: "Can AI make moral or ethical judgments on its own?", options: ["No, AI has no morality or independent ethics", "Yes, AI is ethically superior to humans", "Yes, through deep learning", "Only expert systems can make moral choices"], answer: 0 },
+    { q: "Why can an AI produce a logical-sounding answer that is actually wrong?", options: ["It operates on pattern prediction rather than true fact comprehension", "It intentionally lies to users", "It runs out of battery", "It tries to emulate human humor"], answer: 0 },
+    { q: "What is an operational drawback of using large token context models?", options: ["Processing becomes slower and more energy-costly", "It decreases output accuracy to zero", "It deletes stored files", "It disables internet connectivity"], answer: 0 },
+
+    // Section 8: Responsible AI Use & Ethics
+    { q: "What are the key principles of Responsible AI use?", options: ["Privacy, Bias avoidance, Transparency, and Accountability", "Speed, Profit, Automation, and Secrecy", "Tokenization, Calculation, Emotion, and Memory", "Monopoly, Control, Hacking, and Data Mining"], answer: 0 },
+    { q: "Why should you never blindly trust AI recommendations?", options: ["AI can make mistakes, hallucinate, or reflect biased data", "AI always tries to trick users", "AI is owned by competitor companies", "AI only works 50% of the time"], answer: 0 },
+    { q: "To protect personal privacy, what should you NEVER input into public AI tools?", options: ["Passwords, bank details, and sensitive personal data", "Questions about homework", "Public historical facts", "Grammar correction requests"], answer: 0 },
+    { q: "What does 'Transparency' in AI ethics mean?", options: ["Understanding how an AI system makes its decisions", "Making AI hardware clear like glass", "Sharing all user data publicly", "Hiding algorithms from the public"], answer: 0 },
+    { q: "Using AI to generate fake news or cheat on academic exams is considered:", options: ["Unethical and harmful misuse of technology", "Smart efficient studying", "Standard prompt engineering", "General AI behavior"], answer: 0 },
+    { q: "What does 'Accountability' in AI mean?", options: ["Humans remain responsible for monitoring AI outcomes", "AI models pay taxes", "Computers go to court for errors", "Algorithms fix their own legal issues"], answer: 0 },
+    { q: "AI bias usually occurs because:", options: ["The training data contained human biases or imbalances", "The computer gets angry", "The token limit was too small", "The graphics card overheated"], answer: 0 },
+    { q: "How should AI be ethically used in education?", options: ["As a supportive learning assistant to enhance understanding", "To complete all exams without reading", "To write essays and claim personal authorship", "To replace teachers entirely"], answer: 0 },
+    { q: "Before sharing or acting on AI-generated information, a responsible user must:", options: ["Verify and fact-check the content", "Publish it immediately", "Assume it is 100% true", "Delete the prompt"], answer: 0 },
+    { q: "Who decides which questions matter and what actions are ethical?", options: ["Humans", "Narrow AI", "Machine Learning models", "Algorithms"], answer: 0 },
+
+    // Section 9: Human and AI Collaboration
+    { q: "What is the primary role of AI in Human-AI Collaboration?", options: ["To act as a partner and assistant, not a replacement", "To replace human workers completely", "To rule over human teams", "To execute tasks without human oversight"], answer: 0 },
+    { q: "In healthcare collaboration, what is the best workflow?", options: ["AI scans images, doctor interprets and makes final decisions", "AI performs operations without doctors", "Doctor does manual sorting while AI rests", "AI writes prescriptions automatically without verification"], answer: 0 },
+    { q: "In creative writing collaboration, how can AI assist?", options: ["Generating initial outlines while human refines tone and emotion", "Publishing books under its own name", "Replacing human authors completely", "Refusing to write text"], answer: 0 },
+    { q: "What is the term for combining machine efficiency with human creativity?", options: ["Human-AI Collaboration", "Super Intelligence", "Token Optimization", "Autonomous Control"], answer: 0 },
+    { q: "Which task is best suited for AI in a workplace collaboration?", options: ["Handling repetitive, data-heavy tasks quickly", "Expressing genuine sympathy to clients", "Making final ethical decisions", "Building human trust"], answer: 0 },
+    { q: "Which quality do humans bring to Human-AI Collaboration that AI lacks?", options: ["Empathy, moral judgment, and true creativity", "Fast token processing speed", "Ability to store terabytes of text instantly", "Zero fatigue operation"], answer: 0 },
+    { q: "How can teachers effectively collaborate with AI?", options: ["Using AI insights to personalize lessons for student needs", "Letting AI assign grades without review", "Replacing classroom teaching with chatbots", "Ignoring technology"], answer: 0 },
+    { q: "In graphic design collaboration, AI can suggest layouts, but who decides artistic direction?", options: ["The human designer", "The rendering engine", "The server host", "The token classifier"], answer: 0 },
+    { q: "AI handles repetitive tasks so humans can focus on:", options: ["Higher-level critical thinking and problem-solving", "Doing manual data entry", "Nothing at all", "Token counting"], answer: 0 },
+    { q: "Human-AI teamwork turns AI into a:", options: ["Co-creator", "Competitor", "Rival", "Master"], answer: 0 },
+
+    // Section 10: Future of AI & Career Opportunities
+    { q: "Building AI models and analyzing large data sets requires skills in coding and statistics for which field?", options: ["Data Science / Machine Learning", "Speech Recognition", "Hardware Welding", "Token Mechanics"], answer: 0 },
+    { q: "Which career field focuses on building smart machines for industry and factory automation?", options: ["Robotics & Automation Engineering", "Prompt Design", "Content Moderation", "Ethics Law"], answer: 0 },
+    { q: "What role requires critical thinking to ensure AI tools are built safely and without discrimination?", options: ["AI Ethics & Policy Specialist", "Data Entry Operator", "Hardware Assembler", "Token Counter"], answer: 0 },
+    { q: "How is AI altering non-technical careers like marketing and teaching?", options: ["Providing tools to save time and enhance creative work", "Eliminating all non-technical jobs", "Forcing everyone to become software coders", "Preventing marketing campaigns"], answer: 0 },
+    { q: "Which AI career involves analyzing consumer behavior and automating digital ads?", options: ["Digital Marketing Analytics", "Robotic Surgery", "Speech Dictation", "Hardware Maintenance"], answer: 0 },
+    { q: "In Cybersecurity, how is AI utilized for future protection?", options: ["Detecting threats and preventing online attacks in real-time", "Sending spam emails", "Creating weak passwords", "Shutting down firewalls"], answer: 0 },
+    { q: "Which emerging role designs effective instructions and context to get optimal outputs from LLMs?", options: ["Prompt Engineer", "Network Technician", "Database Administrator", "Robotics Assembler"], answer: 0 },
+    { q: "Why is learning AI concepts early beneficial for students?", options: ["It provides an advantage across almost any future career path", "It guarantees immediate graduation", "It removes the need to learn mathematics", "It replaces the need for soft skills"], answer: 0 },
+    { q: "Smart learning platforms that adapt to an individual student's learning pace are part of:", options: ["EdTech / AI in Education", "Financial Trading", "Autonomous Logistics", "Deepfake Generation"], answer: 0 },
+    { q: "What combination opens the best doors for future digital innovation?", options: ["Combining AI tools with human creative and strategic skills", "Relying 100% on AI without human input", "Avoiding AI technology completely", "Memorizing raw token data"], answer: 0 }
+];
+
+// Shuffle helper
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+// Prepare questions with shuffled options
+let processedQuestions = [];
+let currentQuestionIdx = 0;
+let userAnswers = new Array(100).fill(null);
+
+function initQuizData() {
+    processedQuestions = rawQuestions.map((qObj) => {
+        let optionsWithIndex = qObj.options.map((opt, idx) => ({
+            text: opt,
+            originalIndex: idx
+        }));
+        shuffleArray(optionsWithIndex);
+        return {
+            question: qObj.q,
+            options: optionsWithIndex,
+            correctOriginalIndex: qObj.answer
+        };
+    });
+}
+
+function renderQuestion() {
+    const qData = processedQuestions[currentQuestionIdx];
+    document.getElementById("progress").innerText = `Question ${currentQuestionIdx + 1} of 100`;
+    document.getElementById("question-text").innerText = `${currentQuestionIdx + 1}. ${qData.question}`;
+    
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+
+    const savedAnswer = userAnswers[currentQuestionIdx];
+
+    qData.options.forEach((optObj) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = optObj.text;
+
+        if (savedAnswer !== null) {
+            btn.disabled = true;
+            if (optObj.originalIndex === qData.correctOriginalIndex) {
+                btn.classList.add("correct");
+            }
+            if (savedAnswer === optObj.originalIndex && savedAnswer !== qData.correctOriginalIndex) {
+                btn.classList.add("wrong");
+            }
+        } else {
+            btn.onclick = () => selectOption(optObj.originalIndex);
+        }
+
+        optionsContainer.appendChild(btn);
+    });
+
+    document.getElementById("prev-btn").disabled = currentQuestionIdx === 0;
+    
+    const nextBtn = document.getElementById("next-btn");
+    if (currentQuestionIdx === processedQuestions.length - 1) {
+        nextBtn.innerText = "Finish Quiz";
+    } else {
+        nextBtn.innerText = "Next";
+    }
+}
+
+function selectOption(originalOptionIdx) {
+    userAnswers[currentQuestionIdx] = originalOptionIdx;
+    renderQuestion();
+}
+
+function nextQuestion() {
+    if (currentQuestionIdx < processedQuestions.length - 1) {
+        currentQuestionIdx++;
+        renderQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function prevQuestion() {
+    if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderQuestion();
+    }
+}
+
+function showResults() {
+    let score = 0;
+    processedQuestions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correctOriginalIndex) {
+            score++;
+        }
+    });
+
+    document.getElementById("quiz-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
+    document.getElementById("final-score").innerText = `${score} / 100`;
+}
+
+function restartQuiz() {
+    userAnswers = new Array(100).fill(null);
+    currentQuestionIdx = 0;
+    initQuizData();
+    document.getElementById("quiz-screen").style.display = "block";
+    document.getElementById("result-screen").style.display = "none";
+    renderQuestion();
+}
+
+// Initialize on page load
+initQuizData();
+renderQuestion();
+</script>
+</body>
+</html>
